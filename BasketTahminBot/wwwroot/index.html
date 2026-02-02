@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>HoopTycoon Game</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <style>
+        body { background: #1a1a1a; color: orange; text-align: center; font-family: sans-serif; }
+        #ball { width: 200px; cursor: pointer; transition: transform 0.1s; margin-top: 50px; }
+        #ball:active { transform: scale(0.9); }
+        .stats { font-size: 24px; margin: 20px; }
+        .actions { margin-top: 20px; }
+        button { padding: 10px 20px; font-size: 16px; border-radius: 8px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>🏀 HOOP TYCOON</h1>
+    <div class="stats">BAKİYE: <span id="balance">1000</span> $BASKET</div>
+    <img id="ball" src="https://cdn-icons-png.flaticon.com/512/889/889455.png" onclick="clickBall()" alt="basketball">
+
+    <div class="actions">
+        <button id="sendBtn" onclick="sendToBot()">Skoru Gönder (Bot'a)</button>
+    </div>
+
+    <script>
+        // Basit oyun mantığı
+        let balance = 1000;
+        function clickBall() {
+            balance += 10;
+            document.getElementById('balance').innerText = balance;
+        }
+
+        // Telegram WebApp entegrasyonu
+        const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+        if (tg) {
+            try { tg.expand(); } catch (e) { /* ignore */ }
+            const initDataUnsafe = tg.initDataUnsafe || {};
+            console.log('Telegram WebApp init:', initDataUnsafe);
+        }
+
+        // Bot'a veri gönderme: Telegram WebApp API'si ile sendData kullanılır
+        function sendToBot() {
+            const payload = { score: balance };
+            const payloadStr = JSON.stringify(payload);
+
+            if (tg && typeof tg.sendData === 'function') {
+                tg.sendData(payloadStr);
+                alert('Skor gönderildi: ' + balance + ' $BASKET');
+            } else {
+                navigator.clipboard?.writeText(payloadStr).then(() => {
+                    alert('Web App içinde değilsiniz. Skor JSON panoya kopyalandı:\n' + payloadStr);
+                }).catch(() => {
+                    alert('Skor: ' + payloadStr);
+                });
+            }
+        }
+    </script>
+</body>
+</html>
